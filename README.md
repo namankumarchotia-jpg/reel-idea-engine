@@ -9,8 +9,10 @@ trend, but in India". Pure Python, no dependencies, no network.
 
 ## Install
 
+Not on PyPI yet — install from GitHub:
+
 ```bash
-pip install reel-idea-engine
+pip install git+https://github.com/namankumarchotia-jpg/reel-idea-engine.git
 ```
 
 ## Example (10 lines)
