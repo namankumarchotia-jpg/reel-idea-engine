@@ -9,17 +9,14 @@ trend, but in India". Pure Python, no dependencies, no network.
 
 ## Install
 
-Not on PyPI yet — install from GitHub:
-
 ```bash
-pip install git+https://github.com/namankumarchotia-jpg/reel-idea-engine.git
+pip install reel-idea-engine
 ```
 
 ## Example (10 lines)
 
 ```python
 from reel_idea_engine import make_ideas, pick_best
-
 trends = {"fresh_rising": [
     {"name": "I Feel Like I Haven't Done Much This Year", "stage": "Rising"},
     {"name": "5 Stages of Being", "stage": "Rising"},
