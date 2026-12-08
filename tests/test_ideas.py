@@ -146,3 +146,42 @@ def test_cli_json_output(tmp_path):
                         "--json"], capture_output=True, text=True)
     assert r.returncode == 0
     assert len(json.loads(r.stdout)["ideas"]) == 5
+
+
+def _run_cli(*args):
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    return subprocess.run(
+        [sys.executable, "-m", "reel_idea_engine", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=str(root),
+        env=env,
+    )
+
+
+def test_cli_prints_five_ideas_for_example_trends():
+    result = _run_cli("examples/trends.json")
+    assert result.returncode == 0
+    idea_lines = [line for line in result.stdout.splitlines() if line.startswith("#")]
+    assert len(idea_lines) == 5
+
+
+def test_cli_best_matches_readme_example():
+    result = _run_cli("examples/trends.json", "--best")
+    assert result.returncode == 0
+    assert "I haven't done much this year." in result.stdout
+    assert "twist:" in result.stdout
+    assert len([line for line in result.stdout.splitlines() if line.startswith("#")]) == 1
+
+
+def test_cli_out_writes_ideas_json(tmp_path):
+    result = _run_cli("examples/trends.json", "--out", str(tmp_path))
+    assert result.returncode == 0
+    assert list((tmp_path / "ideas").glob("*.json"))

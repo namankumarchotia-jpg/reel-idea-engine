@@ -41,6 +41,34 @@ reel-idea-engine examples/trends.json --pick 4
 reel-idea-engine examples/trends.json --out out/   # writes out/ideas/<date>.json
 ```
 
+## Try it on the example data
+
+Run the CLI on the included `examples/trends.json` and ask for the single best idea:
+
+```bash
+reel-idea-engine examples/trends.json --best
+```
+
+Output:
+
+```text
+#2 — I haven't done much this year.
+  trend: I Feel Like I Haven't Done Much This Year (Rising)
+  mechanic: Opening line proved wrong by clips
+  twist: The recap proves the opening line wrong — but the clips are all failures, not wins. The joke is that 'not much' was still a lot.
+  presentation: A random day in...
+  send: Send it to a friend who thinks their year was wasted.
+  footage: everyday moments, desk, street, morning light
+```
+
+To print all 5 ideas and also save them as JSON:
+
+```bash
+reel-idea-engine examples/trends.json --out out/
+```
+
+This prints the ideas and writes them to `out/ideas/<date>.json`, for example `out/ideas/2026-12-07.json`.
+
 ## What a twist has to do
 
 Each idea carries a `twist` that changes the meaning, the ending,
