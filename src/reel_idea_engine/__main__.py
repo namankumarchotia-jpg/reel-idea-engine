@@ -44,7 +44,11 @@ def main(argv=None):
         print(json.dumps(result, indent=2))
         return 0
     if args.pick is not None:
-        _show(pick_by_number(result, args.pick))
+        try:
+            idea = pick_by_number(result, args.pick)
+        except ValueError:
+            p.error("pick a number from 1 to %d" % len(result["ideas"]))
+        _show(idea)
         return 0
     if args.best:
         _show(pick_best(result))

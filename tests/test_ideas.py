@@ -181,6 +181,15 @@ def test_cli_best_matches_readme_example():
     assert len([line for line in result.stdout.splitlines() if line.startswith("#")]) == 1
 
 
+@pytest.mark.parametrize("number", ["0", "9"])
+def test_cli_pick_out_of_range(number):
+    result = _run_cli("examples/trends.json", "--pick", number)
+    assert result.returncode == 2
+    assert "pick a number from 1 to 5" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert result.stdout == ""
+
+
 def test_cli_out_writes_ideas_json(tmp_path):
     result = _run_cli("examples/trends.json", "--out", str(tmp_path))
     assert result.returncode == 0
