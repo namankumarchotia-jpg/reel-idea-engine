@@ -16,7 +16,8 @@ from .ideas import make_ideas, pick_best, pick_by_number
 
 def _show(idea):
     print("#%d — %s" % (idea["n"], idea["hook"]))
-    print("  trend: %s (%s)" % (idea["trend"], idea["stage"]))
+    stage = idea["stage"] if idea["stage"] is not None else "unknown"
+    print("  trend: %s (%s)" % (idea["trend"], stage))
     print("  mechanic: %s" % idea["mechanic"])
     print("  twist: %s" % idea["twist"])
     print("  presentation: %s" % idea["presentation"])

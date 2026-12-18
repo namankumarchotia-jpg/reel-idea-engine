@@ -173,6 +173,15 @@ def test_cli_prints_five_ideas_for_example_trends():
     assert len(idea_lines) == 5
 
 
+def test_cli_displays_unknown_for_a_missing_stage(tmp_path):
+    path = tmp_path / "trends.json"
+    path.write_text(json.dumps({"fresh_rising": [{"name": "New trend"}]}), encoding="utf-8")
+    result = _run_cli(str(path))
+    assert result.returncode == 0
+    assert "trend: New trend (unknown)" in result.stdout
+    assert "New trend (None)" not in result.stdout
+
+
 def test_cli_best_matches_readme_example():
     result = _run_cli("examples/trends.json", "--best")
     assert result.returncode == 0
