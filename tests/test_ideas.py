@@ -166,6 +166,26 @@ def _run_cli(*args):
     )
 
 
+@pytest.mark.parametrize("data", [[{"name": "A trend"}], [], None, {"other": []}])
+def test_cli_rejects_invalid_trends_file(tmp_path, data):
+    target = tmp_path / "trends.json"
+    target.write_text(json.dumps(data), encoding="utf-8")
+    result = _run_cli(str(target), "--out", str(tmp_path))
+    assert result.returncode == 2
+    assert "trends file must be an object with fresh_rising or trends" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert result.stdout == ""
+    assert not (tmp_path / "ideas").exists()
+
+
+def test_cli_accepts_empty_trends_list(tmp_path):
+    target = tmp_path / "trends.json"
+    target.write_text('{"trends": []}', encoding="utf-8")
+    result = _run_cli(str(target), "--json")
+    assert result.returncode == 0
+    assert len(json.loads(result.stdout)["ideas"]) == 5
+
+
 def test_cli_prints_five_ideas_for_example_trends():
     result = _run_cli("examples/trends.json")
     assert result.returncode == 0

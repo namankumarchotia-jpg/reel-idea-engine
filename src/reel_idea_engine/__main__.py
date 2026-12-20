@@ -39,6 +39,8 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     trends = json.loads(args.trends.read_text(encoding="utf-8"))
+    if not isinstance(trends, dict) or ("fresh_rising" not in trends and "trends" not in trends):
+        p.error("trends file must be an object with fresh_rising or trends")
     result = make_ideas(trends, out_dir=args.out)
     if args.json:
         print(json.dumps(result, indent=2))
