@@ -1,4 +1,5 @@
 """Command line: reel-idea-engine trends.json [--best] [--pick N] [--out DIR]
+    [--shuffle [--seed N]]
 
 ``trends.json`` is a trends dict: ``{"fresh_rising": [{"name", "stage"}]}``
 (or ``{"trends": [...]}``). Prints 5 ideas. ``--best`` prints only the
@@ -36,10 +37,19 @@ def main(argv=None):
                    help="write the dated ideas JSON into DIR/ideas/")
     p.add_argument("--json", action="store_true",
                    help="print the full ideas dict as JSON")
+    p.add_argument("--shuffle", action="store_true",
+                   help="shuffle templates before pairing them with trends")
+    p.add_argument("--seed", type=int,
+                   help="integer seed for --shuffle (default: 0)")
     args = p.parse_args(argv)
+    if args.seed is not None and not args.shuffle:
+        p.error("--seed requires --shuffle")
 
     trends = json.loads(args.trends.read_text(encoding="utf-8"))
-    result = make_ideas(trends, out_dir=args.out)
+    seed = args.seed
+    if args.shuffle and seed is None:
+        seed = 0
+    result = make_ideas(trends, out_dir=args.out, shuffle_seed=seed)
     if args.json:
         print(json.dumps(result, indent=2))
         return 0

@@ -185,3 +185,34 @@ def test_cli_out_writes_ideas_json(tmp_path):
     result = _run_cli("examples/trends.json", "--out", str(tmp_path))
     assert result.returncode == 0
     assert list((tmp_path / "ideas").glob("*.json"))
+
+
+def test_seeded_shuffle_keeps_default_order_and_numbers():
+    hooks = [tpl["hook"] for tpl in IDEA_TEMPLATES]
+    first = make_ideas(TRENDS, shuffle_seed=0)["ideas"]
+    assert [idea["n"] for idea in first] == [1, 2, 3, 4, 5]
+    assert sorted(idea["hook"] for idea in first) == sorted(hooks)
+    assert [idea["hook"] for idea in first] != hooks
+    assert first == make_ideas(TRENDS, shuffle_seed=0)["ideas"]
+    assert first != make_ideas(TRENDS, shuffle_seed=42)["ideas"]
+    assert [idea["hook"] for idea in make_ideas(TRENDS)["ideas"]] == hooks
+
+
+def test_cli_shuffle_matches_saved_ideas_and_pick(tmp_path):
+    args = ["examples/trends.json", "--shuffle", "--seed", "42"]
+    result = _run_cli(*args, "--json", "--out", str(tmp_path))
+    assert result.returncode == 0, result.stderr
+    ideas = json.loads(result.stdout)["ideas"]
+    saved = next((tmp_path / "ideas").glob("*.json"))
+    assert json.loads(saved.read_text(encoding="utf-8"))["ideas"] == ideas
+    picked = _run_cli(*args, "--pick", "2")
+    assert picked.returncode == 0
+    assert picked.stdout.splitlines()[0] == "#2 — " + ideas[1]["hook"]
+
+
+def test_cli_shuffle_default_seed():
+    path = "examples/trends.json"
+    result = _run_cli("--shuffle", path, "--json")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == _run_cli(path, "--shuffle", "--seed", "0", "--json").stdout
+    assert _run_cli(path, "--seed", "42").returncode == 2
