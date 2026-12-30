@@ -39,7 +39,15 @@ reel-idea-engine examples/trends.json
 reel-idea-engine examples/trends.json --best
 reel-idea-engine examples/trends.json --pick 4
 reel-idea-engine examples/trends.json --out out/   # writes out/ideas/<date>.json
+reel-idea-engine examples/trends.json --shuffle --seed 42
 ```
+
+Use `--shuffle` to reorder the same five templates before pairing them
+with trends and numbering the ideas. It uses seed 0 by default. Change
+`--seed` for another order, or reuse it with `--pick`, `--json` or `--out`
+to refer to the same numbered ideas. The Python equivalent is
+`make_ideas(trends, shuffle_seed=42)`. Without shuffling, the original
+order is unchanged.
 
 ## Try it on the example data
 

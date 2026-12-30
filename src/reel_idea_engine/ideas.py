@@ -15,6 +15,7 @@ reason. Pure Python, no dependencies, no network, no API keys.
 import json
 from datetime import date
 from pathlib import Path
+from random import Random
 
 PRESENTATIONS = [
     "Silent face, one line",
@@ -84,15 +85,20 @@ def describe_mechanic(trend_name):
         "Cut between what everyone else is doing and what you are doing instead."))
 
 
-def make_ideas(trends_data, out_dir=None):
+def make_ideas(trends_data, out_dir=None, *, shuffle_seed=None):
     """Make exactly 5 ideas from a trends dict. Returns the ideas dict.
     ``trends_data`` is ``{"fresh_rising": [...]}`` or ``{"trends": [...]}``,
     each trend a ``{"name", "stage"}`` dict. Writes a dated JSON file
-    only when ``out_dir`` is given."""
+    only when ``out_dir`` is given. Pass an integer ``shuffle_seed`` to
+    reorder a copy of the templates before assigning trends and numbers."""
     trends_data = trends_data or {}
     fresh = trends_data.get("fresh_rising") or trends_data.get("trends", [])
     ideas = []
-    for i, tpl in enumerate(IDEA_TEMPLATES):
+    templates = IDEA_TEMPLATES
+    if shuffle_seed is not None:
+        templates = templates.copy()
+        Random(shuffle_seed).shuffle(templates)
+    for i, tpl in enumerate(templates):
         trend = fresh[i % len(fresh)] if fresh else {"name": "No fresh trend today", "stage": "Fresh"}
         mech, _ = describe_mechanic(trend["name"])
         ideas.append({
